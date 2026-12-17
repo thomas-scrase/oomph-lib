@@ -58,11 +58,37 @@ namespace Global_Physical_Variables
  /// Pointer to constitutive law
  ConstitutiveLaw* Constitutive_law_pt=0;
 
+ /// Uniform isotropic growth factor (volumetric). Default: no growth
+ double Gamma=1.0;
+
+ /// Is the growth mass-conserving? Default: no, i.e. the density
+ /// in the grown configuration is unchanged so mass increases
+ /// with growth.
+ bool Mass_conserving_growth=false;
+
+ /// Uniform isotropic growth function
+ void growth_function(const Vector<double>& xi, double& gamma)
+ {
+  gamma=Gamma;
+ }
+
  /// Multiplier for inertia terms (needed for consistent assignment 
- /// of initial conditions in Newmark scheme)
+ /// of initial conditions in Newmark scheme). The mass matrix used
+ /// for this purpose is integrated over the ungrown reference
+ /// configuration, so the multiplier must account for the mass
+ /// added by growth: with non-mass-conserving growth the mass in 
+ /// a material element increases by a factor of Gamma; with 
+ /// mass-conserving growth it remains unchanged.
  double multiplier(const Vector<double>& xi)
  {
-  return Global_Physical_Variables::Lambda_sq;
+  if (Mass_conserving_growth)
+   {
+    return Global_Physical_Variables::Lambda_sq;
+   }
+  else
+   {
+    return Global_Physical_Variables::Lambda_sq*Gamma;
+   }
  }
 
 
@@ -79,7 +105,17 @@ namespace Global_Physical_Variables
 
 //================disk_as_geom_object======================================
 /// Axisymmetrially oscillating disk with displacement
-/// field according to linear elasticity.
+/// field according to linear elasticity. The disk may have
+/// undergone uniform isotropic (volumetric) growth by a factor gamma,
+/// in which case it oscillates about its grown, stress-free
+/// configuration, \f$ {\bf r} = \sqrt{\gamma} \ \xi \f$.
+/// The radial displacement is then
+/// \f$ u = A J_1(\Omega |\xi|) \sin(\omega t) \f$, where 
+/// \f$ \Omega \f$ is the eigenfrequency of the ungrown disk. 
+/// If growth is mass-conserving the density decreases by a factor
+/// of gamma; the reduction in mass compensates exactly for the increase 
+/// in size, so \f$ \omega = \Omega \f$. Otherwise the density is 
+/// unchanged and \f$ \omega = \Omega / \sqrt{\gamma} \f$.
 //=========================================================================
 class AxisymOscillatingDisk : public GeomObject
 {
@@ -88,9 +124,12 @@ public:
 
  /// Constructor: 2 Lagrangian coordinate, 2 Eulerian coords. Pass 
  /// amplitude of oscillation, Poisson ratio nu, and pointer to 
- /// global timestepper.
+ /// global timestepper. Optional: uniform volumetric growth factor
+ /// gamma and flag indicating if growth is mass-conserving.
  AxisymOscillatingDisk(const double& ampl, const double& nu, 
-                       TimeStepper* time_stepper_pt);
+                       TimeStepper* time_stepper_pt,
+                       const double& gamma=1.0,
+                       const bool& mass_conserving_growth=false);
 
  /// Destructor (empty)
  ~AxisymOscillatingDisk(){}
@@ -157,8 +196,12 @@ private:
  /// Poisson ratio nu
  double Nu;
 
- /// Eigenfrequency
+ /// Eigenfrequency (of ungrown disk; also the wavenumber w.r.t.
+ /// the Lagrangian coordinate)
  double Omega;
+
+ /// Uniform volumetric growth factor
+ double Gamma;
 
 }; // end disk_as_geom_object
 
@@ -168,12 +211,16 @@ private:
 //==============ic_constructor============================================
 /// Constructor: 2 Lagrangian coordinates, 2 Eulerian coords. Pass 
 /// amplitude of oscillation, Poisson ratio nu, and pointer to 
-/// global timestepper. 
+/// global timestepper. Optional: uniform volumetric growth factor
+/// gamma and flag indicating if growth is mass-conserving.
 //========================================================================
-AxisymOscillatingDisk::AxisymOscillatingDisk(const double& ampl,
-                                             const double& nu, 
-                                             TimeStepper* time_stepper_pt) : 
- GeomObject(2,2,time_stepper_pt), Ampl(ampl), Nu(nu)
+AxisymOscillatingDisk::AxisymOscillatingDisk(
+ const double& ampl,
+ const double& nu, 
+ TimeStepper* time_stepper_pt,
+ const double& gamma,
+ const bool& mass_conserving_growth) : 
+ GeomObject(2,2,time_stepper_pt), Ampl(ampl), Nu(nu), Gamma(gamma)
 {
  // Parameters for dispersion relation
  Vector<double> param(1);
@@ -190,8 +237,19 @@ AxisymOscillatingDisk::AxisymOscillatingDisk(const double& ampl,
  // Assign eigenfrequency
  Omega=omega[0];
  
+ // Frequency of oscillation of the grown disk: The radius increases
+ // by sqrt(Gamma). With non-mass-conserving growth the wavespeed
+ // is unchanged so the frequency decreases by sqrt(Gamma); with
+ // mass-conserving growth the density decreases by Gamma, increasing
+ // the wavespeed by sqrt(Gamma) so the frequency is unchanged.
+ double omega_grown=Omega;
+ if (!mass_conserving_growth)
+  {
+   omega_grown=Omega/sqrt(Gamma);
+  }
+
  // Assign/doc period of oscillation
- T=2.0*MathematicalConstants::Pi/Omega;
+ T=2.0*MathematicalConstants::Pi/omega_grown;
 
  std::cout << "Period of oscillation: " << T << std::endl;
 
@@ -227,9 +285,10 @@ void AxisymOscillatingDisk::position(const Vector<double>& xi,
    // Displacement field 
    double u=Ampl*j1*sin(2.0*MathematicalConstants::Pi*time/T);
    
-   // Position Vector
-   r[0]=(xi[0]+xi[0]/lagr_radius*u);
-   r[1]=(xi[1]+xi[1]/lagr_radius*u);
+   // Position Vector: Grown (stress-free) position plus displacement
+   double stretch=sqrt(Gamma);
+   r[0]=(stretch*xi[0]+xi[0]/lagr_radius*u);
+   r[1]=(stretch*xi[1]+xi[1]/lagr_radius*u);
   }
 
 } //end position
@@ -535,6 +594,21 @@ DiskOscillationProblem<ELEMENT>::DiskOscillationProblem()
    
    // Set the timescale ratio
    el_pt->lambda_sq_pt()=&Global_Physical_Variables::Lambda_sq;
+
+   // Set the isotropic growth function (only if there is any growth,
+   // so that the default case is unchanged)
+   if (Global_Physical_Variables::Gamma!=1.0)
+    {
+     el_pt->isotropic_growth_fct_pt()=
+      Global_Physical_Variables::growth_function;
+    }
+
+   // Is growth mass-conserving? (Gets passed on to sons
+   // during the uniform refinement below)
+   if (Global_Physical_Variables::Mass_conserving_growth)
+    {
+     el_pt->enable_mass_conserving_growth();
+    }
   }
 
  // Refine uniformly
@@ -778,9 +852,12 @@ void DiskOscillationProblem<ELEMENT>::run(const unsigned& nstep)
  double ampl=0.005;
 
  // Build the GeomObject
- IC_geom_object_pt=new AxisymOscillatingDisk(ampl,
-                                             Global_Physical_Variables::Nu,
-                                             time_stepper_pt()); 
+ IC_geom_object_pt=new AxisymOscillatingDisk(
+  ampl,
+  Global_Physical_Variables::Nu,
+  time_stepper_pt(),
+  Global_Physical_Variables::Gamma,
+  Global_Physical_Variables::Mass_conserving_growth); 
  
  // Turn into object that specifies the initial conditions:
  SolidInitialCondition* IC_pt = new SolidInitialCondition(IC_geom_object_pt);
@@ -818,10 +895,32 @@ int main(int argc, char* argv[])
  // Store command line arguments
  CommandLineArgs::setup(argc,argv);
 
- // If there's a command line argument run the validation (i.e. do only 
- // 10 timesteps); otherwise do a few cycles
+ // Validation run (i.e. do only 10 timesteps)?
+ CommandLineArgs::specify_command_line_flag("--validation");
+
+ // Uniform volumetric growth factor
+ CommandLineArgs::specify_command_line_flag(
+  "--gamma",&Global_Physical_Variables::Gamma);
+
+ // Make growth mass-conserving
+ CommandLineArgs::specify_command_line_flag("--mass_conserving_growth");
+
+ // Parse command line
+ CommandLineArgs::parse_and_assign();
+
+ // Doc what has actually been specified on the command line
+ CommandLineArgs::doc_specified_flags();
+
+ if (CommandLineArgs::command_line_flag_has_been_set(
+      "--mass_conserving_growth"))
+  {
+   Global_Physical_Variables::Mass_conserving_growth=true;
+  }
+
+ // If this is a validation run do only 10 timesteps; otherwise 
+ // do a few cycles
  unsigned nstep=1000;
- if (CommandLineArgs::Argc!=1)
+ if (CommandLineArgs::command_line_flag_has_been_set("--validation"))
   {
    nstep=10;
   }
