@@ -288,7 +288,15 @@ namespace oomph
 #endif
       // Only bother with the symmetric part by passing false as last entry
       this->Constitutive_law_pt->calculate_d_second_piola_kirchhoff_stress_dG(
-        g, G, Vector<double>(), sigma, detG, interpolated_solid_p, d_sigma_dG, d_detG_dG, false);
+        g,
+        G,
+        Vector<double>(),
+        sigma,
+        detG,
+        interpolated_solid_p,
+        d_sigma_dG,
+        d_detG_dG,
+        false);
     }
 
     /// Fill in the residuals by calling the generic function
