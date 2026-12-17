@@ -201,7 +201,7 @@ namespace oomph
 
       // Now calculate the stress tensor from the constitutive law
       DenseMatrix<double> sigma(DIM);
-      this->get_stress(g, G, sigma, ipt, s, interpolated_xi);
+      this->get_stress(ipt, s, interpolated_xi, g, G, sigma);
 
       // Get stress derivative by FD only needed for Jacobian
       //-----------------------------------------------------
@@ -243,7 +243,7 @@ namespace oomph
         // entries of the derivatives of the stress tensor with
         // respect to G
         this->get_d_stress_dG_upper(
-          g, G, sigma, d_stress_dG, ipt, s, interpolated_xi);
+          ipt, s, interpolated_xi, g, G, sigma, d_stress_dG);
       }
 
 
@@ -942,7 +942,7 @@ namespace oomph
       // of the deformed covariant metric tensor.
       if (this->Incompressible)
       {
-        this->get_stress(g, G, sigma_dev, Gup, detG, ipt, s, interpolated_xi);
+        this->get_stress(ipt, s, interpolated_xi, g, G, sigma_dev, Gup, detG);
 
         // Get full stress
         for (unsigned a = 0; a < DIM; a++)
@@ -959,16 +959,16 @@ namespace oomph
           // Get the "upper triangular" entries of the
           // derivatives of the stress tensor with
           // respect to G
-          this->get_d_stress_dG_upper(g,
+          this->get_d_stress_dG_upper(ipt,
+                                      s,
+                                      interpolated_xi,
+                                      g,
                                       G,
                                       sigma,
                                       detG,
                                       interpolated_solid_p,
                                       d_stress_dG,
-                                      d_detG_dG,
-                                      ipt,
-                                      s,
-                                      interpolated_xi);
+                                      d_detG_dG);
         }
       }
       // Nearly incompressible: Compute the deviatoric part of the
@@ -977,7 +977,7 @@ namespace oomph
       else
       {
         this->get_stress(
-          g, G, sigma_dev, Gup, gen_dil, inv_kappa, ipt, s, interpolated_xi);
+          ipt, s, interpolated_xi, g, G, sigma_dev, Gup, gen_dil, inv_kappa);
 
         // Get full stress
         for (unsigned a = 0; a < DIM; a++)
@@ -994,17 +994,17 @@ namespace oomph
           // Get the "upper triangular" entries of the derivatives
           // of the stress tensor with
           // respect to G
-          this->get_d_stress_dG_upper(g,
+          this->get_d_stress_dG_upper(ipt,
+                                      s,
+                                      interpolated_xi,
+                                      g,
                                       G,
                                       sigma,
                                       gen_dil,
                                       inv_kappa,
                                       interpolated_solid_p,
                                       d_stress_dG,
-                                      d_gen_dil_dG,
-                                      ipt,
-                                      s,
-                                      interpolated_xi);
+                                      d_gen_dil_dG);
         }
       }
 

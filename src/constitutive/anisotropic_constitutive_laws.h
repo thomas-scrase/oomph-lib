@@ -93,17 +93,17 @@ namespace oomph
     virtual void get_I_compressible(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& gup,
       const DenseMatrix<double>& Gup,
       const double& detg,
       const double& detG,
-      const Vector<double>& fields,
       Vector<double>& I,
       Vector<DenseMatrix<double>>& dIdG) const override
     {
       // Compute the isotropic invariants
       StrainEnergyFunction::get_I_compressible(
-        g, G, gup, Gup, detg, detG, fields, I, dIdG);
+        g, G, fields, gup, Gup, detg, detG, I, dIdG);
       // Compute the anisotropic invariants
       get_I_anisotropic(g, G, fields, I, dIdG);
     }
@@ -111,17 +111,17 @@ namespace oomph
     virtual void get_I_incompressible(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& gup,
       const DenseMatrix<double>& Gup,
       const double& detg,
       const double& detG,
-      const Vector<double>& fields,
       Vector<double>& I,
       Vector<DenseMatrix<double>>& dIdG) const override
     {
       // Compute the isotropic invariants
       StrainEnergyFunction::get_I_incompressible(
-        g, G, gup, Gup, detg, detG, fields, I, dIdG);
+        g, G, fields, gup, Gup, detg, detG, I, dIdG);
       // Compute the anisotropic invariants
       get_I_anisotropic(g, G, fields, I, dIdG);
     }
@@ -129,17 +129,17 @@ namespace oomph
     virtual void get_I_nearly_incompressible(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& gup,
       const DenseMatrix<double>& Gup,
       const double& detg,
       const double& detG,
-      const Vector<double>& fields,
       Vector<double>& I,
       Vector<DenseMatrix<double>>& dIdG) const override
     {
       // Compute the isotropic invariants
       StrainEnergyFunction::get_I_nearly_incompressible(
-        g, G, gup, Gup, detg, detG, fields, I, dIdG);
+        g, G, fields, gup, Gup, detg, detG, I, dIdG);
       // Compute the anisotropic invariants
       get_I_anisotropic(g, G, fields, I, dIdG);
     }
@@ -204,17 +204,17 @@ namespace oomph
     virtual void get_I_compressible(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& gup,
       const DenseMatrix<double>& Gup,
       const double& detg,
       const double& detG,
-      const Vector<double>& fields,
       Vector<double>& I,
       Vector<DenseMatrix<double>>& dIdG) const override
     {
       // Compute the isotropic invariants
       StrainEnergyFunction::get_I_compressible(
-        g, G, gup, Gup, detg, detG, fields, I, dIdG);
+        g, G, fields, gup, Gup, detg, detG, I, dIdG);
       // Compute the anisotropic invariants
       get_I_anisotropic(g, G, fields, I, dIdG);
     }
@@ -222,17 +222,17 @@ namespace oomph
     virtual void get_I_incompressible(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& gup,
       const DenseMatrix<double>& Gup,
       const double& detg,
       const double& detG,
-      const Vector<double>& fields,
       Vector<double>& I,
       Vector<DenseMatrix<double>>& dIdG) const override
     {
       // Compute the isotropic invariants
       StrainEnergyFunction::get_I_incompressible(
-        g, G, gup, Gup, detg, detG, fields, I, dIdG);
+        g, G, fields, gup, Gup, detg, detG, I, dIdG);
       // Compute the anisotropic invariants
       get_I_anisotropic(g, G, fields, I, dIdG);
     }
@@ -240,17 +240,17 @@ namespace oomph
     virtual void get_I_nearly_incompressible(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& gup,
       const DenseMatrix<double>& Gup,
       const double& detg,
       const double& detG,
-      const Vector<double>& fields,
       Vector<double>& I,
       Vector<DenseMatrix<double>>& dIdG) const override
     {
       // Compute the isotropic invariants
       StrainEnergyFunction::get_I_nearly_incompressible(
-        g, G, gup, Gup, detg, detG, fields, I, dIdG);
+        g, G, fields, gup, Gup, detg, detG, I, dIdG);
       // Compute the anisotropic invariants
       get_I_anisotropic(g, G, fields, I, dIdG);
     }

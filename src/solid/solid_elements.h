@@ -570,12 +570,12 @@ namespace oomph
     /// Return the 2nd Piola Kirchhoff stress tensor, as
     /// calculated from the constitutive law: Pass metric tensors in the
     /// stress free and current configurations.
-    inline void get_stress(const DenseMatrix<double>& g,
-                           const DenseMatrix<double>& G,
-                           DenseMatrix<double>& sigma,
-                           const unsigned& ipt,
+    inline void get_stress(const unsigned& ipt,
                            const Vector<double>& s,
-                           const Vector<double>& xi)
+                           const Vector<double>& xi,
+                           const DenseMatrix<double>& g,
+                           const DenseMatrix<double>& G,
+                           DenseMatrix<double>& sigma)
     {
 #ifdef PARANOID
       // If the pointer to the constitutive law hasn't been set, issue an error
@@ -594,20 +594,20 @@ namespace oomph
       Vector<double> f;
       this->fields(ipt, s, xi, f);
       this->Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(
-        g, G, sigma, f);
+        g, G, f, sigma);
     }
 
     /// Return the derivatives of the 2nd Piola Kirchhoff stress tensor,
     /// as calculated from the constitutive law: Pass metric tensors in the
     /// stress free and current configurations and the current value of the
     /// the stress tensor.
-    inline void get_d_stress_dG_upper(const DenseMatrix<double>& g,
+    inline void get_d_stress_dG_upper(const unsigned& ipt,
+                                      const Vector<double>& s,
+                                      const Vector<double>& xi,
+                                      const DenseMatrix<double>& g,
                                       const DenseMatrix<double>& G,
                                       const DenseMatrix<double>& sigma,
-                                      RankFourTensor<double>& d_sigma_dG,
-                                      const unsigned& ipt,
-                                      const Vector<double>& s,
-                                      const Vector<double>& xi)
+                                      RankFourTensor<double>& d_sigma_dG)
     {
 #ifdef PARANOID
       // If the pointer to the constitutive law hasn't been set, issue an error
@@ -627,7 +627,7 @@ namespace oomph
       this->fields(ipt, s, xi, f);
       // Only bother with the symmetric part by passing false as last entry
       this->Constitutive_law_pt->calculate_d_second_piola_kirchhoff_stress_dG(
-        g, G, sigma, d_sigma_dG, f, false);
+        g, G, f, sigma, d_sigma_dG, false);
     }
 
 
@@ -1182,15 +1182,15 @@ namespace oomph
     /// incompresible formulation. Also return the contravariant
     /// deformed metric tensor, the generalised dilatation, and the
     /// inverse of the bulk modulus.
-    inline void get_stress(const DenseMatrix<double>& g,
+    inline void get_stress(const unsigned& ipt,
+                           const Vector<double>& s,
+                           const Vector<double>& xi,
+                           const DenseMatrix<double>& g,
                            const DenseMatrix<double>& G,
                            DenseMatrix<double>& sigma_dev,
                            DenseMatrix<double>& Gcontra,
                            double& gen_dil,
-                           double& inv_kappa,
-                           const unsigned& ipt,
-                           const Vector<double>& s,
-                           const Vector<double>& xi)
+                           double& inv_kappa)
     {
 #ifdef PARANOID
       // If the pointer to the constitutive law hasn't been set, issue an error
@@ -1210,7 +1210,7 @@ namespace oomph
       Vector<double> f;
       this->fields(ipt, s, xi, f);
       this->Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(
-        g, G, sigma_dev, Gcontra, gen_dil, inv_kappa, f);
+        g, G, f, sigma_dev, Gcontra, gen_dil, inv_kappa);
     }
 
 
@@ -1219,17 +1219,17 @@ namespace oomph
     /// tensor, as calculated from the constitutive law in the nearly
     /// incompresible formulation. Also return the derivative of the
     /// generalised dilatation.
-    inline void get_d_stress_dG_upper(const DenseMatrix<double>& g,
+    inline void get_d_stress_dG_upper(const unsigned& ipt,
+                                      const Vector<double>& s,
+                                      const Vector<double>& xi,
+                                      const DenseMatrix<double>& g,
                                       const DenseMatrix<double>& G,
                                       const DenseMatrix<double>& sigma,
                                       const double& gen_dil,
                                       const double& inv_kappa,
                                       const double& interpolated_solid_p,
                                       RankFourTensor<double>& d_sigma_dG,
-                                      DenseMatrix<double>& d_gen_dil_dG,
-                                      const unsigned& ipt,
-                                      const Vector<double>& s,
-                                      const Vector<double>& xi)
+                                      DenseMatrix<double>& d_gen_dil_dG)
 
     {
 #ifdef PARANOID
@@ -1253,13 +1253,13 @@ namespace oomph
       this->Constitutive_law_pt->calculate_d_second_piola_kirchhoff_stress_dG(
         g,
         G,
+        f,
         sigma,
         gen_dil,
         inv_kappa,
         interpolated_solid_p,
         d_sigma_dG,
         d_gen_dil_dG,
-        f,
         false);
     }
 
@@ -1306,14 +1306,14 @@ namespace oomph
     /// deformed metric tensor, and the
     /// determinant of the deformed covariant metric tensor
     /// (likely to be needed in the incompressibility constraint)
-    inline void get_stress(const DenseMatrix<double>& g,
+    inline void get_stress(const unsigned& ipt,
+                           const Vector<double>& s,
+                           const Vector<double>& xi,
+                           const DenseMatrix<double>& g,
                            const DenseMatrix<double>& G,
                            DenseMatrix<double>& sigma_dev,
                            DenseMatrix<double>& Gcontra,
-                           double& detG,
-                           const unsigned& ipt,
-                           const Vector<double>& s,
-                           const Vector<double>& xi)
+                           double& detG)
     {
 #ifdef PARANOID
       // If the pointer to the constitutive law hasn't been set, issue an error
@@ -1333,7 +1333,7 @@ namespace oomph
       Vector<double> f;
       this->fields(ipt, s, xi, f);
       this->Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(
-        g, G, sigma_dev, Gcontra, detG, f);
+        g, G, f, sigma_dev, Gcontra, detG);
     }
 
     ///  Return the derivative of the 2nd Piola Kirchhoff stress
@@ -1341,16 +1341,16 @@ namespace oomph
     /// incompresible formulation. Also return
     /// derivative of the determinant of the deformed covariant metric tensor
     /// (likely to be needed in the incompressibility constraint)
-    inline void get_d_stress_dG_upper(const DenseMatrix<double>& g,
+    inline void get_d_stress_dG_upper(const unsigned& ipt,
+                                      const Vector<double>& s,
+                                      const Vector<double>& xi,
+                                      const DenseMatrix<double>& g,
                                       const DenseMatrix<double>& G,
                                       const DenseMatrix<double>& sigma,
                                       const double& detG,
                                       const double& interpolated_solid_p,
                                       RankFourTensor<double>& d_sigma_dG,
-                                      DenseMatrix<double>& d_detG_dG,
-                                      const unsigned& ipt,
-                                      const Vector<double>& s,
-                                      const Vector<double>& xi)
+                                      DenseMatrix<double>& d_detG_dG)
     {
 #ifdef PARANOID
       // If the pointer to the constitutive law hasn't been set, issue an error
@@ -1373,12 +1373,12 @@ namespace oomph
       this->Constitutive_law_pt->calculate_d_second_piola_kirchhoff_stress_dG(
         g,
         G,
+        f,
         sigma,
         detG,
         interpolated_solid_p,
         d_sigma_dG,
         d_detG_dG,
-        f,
         false);
     }
   };

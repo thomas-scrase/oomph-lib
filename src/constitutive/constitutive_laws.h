@@ -55,11 +55,11 @@ namespace oomph
 
     virtual void get_I_compressible(const DenseMatrix<double>& g,
                                     const DenseMatrix<double>& G,
+                                    const Vector<double>& fields,
                                     const DenseMatrix<double>& gup,
                                     const DenseMatrix<double>& Gup,
                                     const double& detg,
                                     const double& detG,
-                                    const Vector<double>& fields,
                                     Vector<double>& I,
                                     Vector<DenseMatrix<double>>& dIdG) const
     {
@@ -114,11 +114,11 @@ namespace oomph
 
     virtual void get_I_incompressible(const DenseMatrix<double>& g,
                                       const DenseMatrix<double>& G,
+                                      const Vector<double>& fields,
                                       const DenseMatrix<double>& gup,
                                       const DenseMatrix<double>& Gup,
                                       const double& detg,
                                       const double& detG,
-                                      const Vector<double>& fields,
                                       Vector<double>& I,
                                       Vector<DenseMatrix<double>>& dIdG) const
     {
@@ -171,11 +171,11 @@ namespace oomph
     virtual void get_I_nearly_incompressible(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& gup,
       const DenseMatrix<double>& Gup,
       const double& detg,
       const double& detG,
-      const Vector<double>& fields,
       Vector<double>& I,
       Vector<DenseMatrix<double>>& dIdG) const
     {
@@ -842,8 +842,8 @@ namespace oomph
     virtual void calculate_second_piola_kirchhoff_stress(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
-      DenseMatrix<double>& sigma,
-      const Vector<double>& fields) = 0;
+      const Vector<double>& fields,
+      DenseMatrix<double>& sigma) = 0;
 
     /// Calculate the derivatives of the contravariant
     /// 2nd Piola Kirchhoff stress tensor with respect to the deformed metric
@@ -860,9 +860,9 @@ namespace oomph
     virtual void calculate_d_second_piola_kirchhoff_stress_dG(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& sigma,
       RankFourTensor<double>& d_sigma_dG,
-      const Vector<double>& fields,
       const bool& symmetrize_tensor = true);
 
 
@@ -879,10 +879,10 @@ namespace oomph
     virtual void calculate_second_piola_kirchhoff_stress(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       DenseMatrix<double>& sigma_dev,
       DenseMatrix<double>& G_contra,
-      double& Gdet,
-      const Vector<double>& fields)
+      double& Gdet)
     {
       throw OomphLibError(
         "Incompressible formulation not implemented for this constitutive law",
@@ -906,12 +906,12 @@ namespace oomph
     virtual void calculate_d_second_piola_kirchhoff_stress_dG(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& sigma,
       const double& detG,
       const double& interpolated_solid_p,
       RankFourTensor<double>& d_sigma_dG,
       DenseMatrix<double>& d_detG_dG,
-      const Vector<double>& fields,
       const bool& symmetrize_tensor = true);
 
 
@@ -926,11 +926,11 @@ namespace oomph
     virtual void calculate_second_piola_kirchhoff_stress(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       DenseMatrix<double>& sigma_dev,
       DenseMatrix<double>& Gcontra,
       double& gen_dil,
-      double& inv_kappa,
-      const Vector<double>& fields)
+      double& inv_kappa)
     {
       throw OomphLibError(
         "Near-incompressible formulation not implemented for constitutive law",
@@ -951,13 +951,13 @@ namespace oomph
     virtual void calculate_d_second_piola_kirchhoff_stress_dG(
       const DenseMatrix<double>& g,
       const DenseMatrix<double>& G,
+      const Vector<double>& fields,
       const DenseMatrix<double>& sigma,
       const double& gen_dil,
       const double& inv_kappa,
       const double& interpolated_solid_p,
       RankFourTensor<double>& d_sigma_dG,
       DenseMatrix<double>& d_gen_dil_dG,
-      const Vector<double>& fields,
       const bool& symmetrize_tensor = true);
 
 
@@ -1066,8 +1066,8 @@ namespace oomph
     /// matrix in which to return the stress tensor
     void calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                                  const DenseMatrix<double>& G,
-                                                 DenseMatrix<double>& sigma,
-                                                 const Vector<double>& fields);
+                                                 const Vector<double>& fields,
+                                                 DenseMatrix<double>& sigma);
 
 
     /// Calculate the deviatoric part
@@ -1082,10 +1082,10 @@ namespace oomph
     /// \f$ \det G_{ij} - \det g_{ij} = 0 \f$.
     void calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                                  const DenseMatrix<double>& G,
+                                                 const Vector<double>& fields,
                                                  DenseMatrix<double>& sigma_dev,
                                                  DenseMatrix<double>& G_contra,
-                                                 double& Gdet,
-                                                 const Vector<double>& fields);
+                                                 double& Gdet);
 
 
     /// Calculate the deviatoric part of the contravariant
@@ -1098,11 +1098,11 @@ namespace oomph
     /// \f$ p / \kappa - d =0 \f$.
     void calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                                  const DenseMatrix<double>& G,
+                                                 const Vector<double>& fields,
                                                  DenseMatrix<double>& sigma_dev,
                                                  DenseMatrix<double>& Gcontra,
                                                  double& gen_dil,
-                                                 double& inv_kappa,
-                                                 const Vector<double>& fields);
+                                                 double& inv_kappa);
 
 
     /// Pure virtual function in which the writer must declare if the
@@ -1157,8 +1157,8 @@ namespace oomph
     /// Uses correct 3D invariants for 2D (plane strain) problems.
     void calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                                  const DenseMatrix<double>& G,
-                                                 DenseMatrix<double>& sigma,
-                                                 const Vector<double>& fields);
+                                                 const Vector<double>& fields,
+                                                 DenseMatrix<double>& sigma);
 
 
     /// Calculate the deviatoric part
@@ -1173,10 +1173,10 @@ namespace oomph
     /// \f$ \det G_{ij} - \det g_{ij} = 0 \f$.
     void calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                                  const DenseMatrix<double>& G,
+                                                 const Vector<double>& fields,
                                                  DenseMatrix<double>& sigma_dev,
                                                  DenseMatrix<double>& G_contra,
-                                                 double& Gdet,
-                                                 const Vector<double>& fields);
+                                                 double& Gdet);
 
 
     /// Calculate the deviatoric part of the contravariant
@@ -1189,11 +1189,11 @@ namespace oomph
     /// \f$ p / \kappa - d =0 \f$.
     void calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                                  const DenseMatrix<double>& G,
+                                                 const Vector<double>& fields,
                                                  DenseMatrix<double>& sigma_dev,
                                                  DenseMatrix<double>& Gcontra,
                                                  double& gen_dil,
-                                                 double& inv_kappa,
-                                                 const Vector<double>& fields);
+                                                 double& inv_kappa);
 
 
     /// State if the constitutive equation requires an incompressible

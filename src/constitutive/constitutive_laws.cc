@@ -352,9 +352,9 @@ namespace oomph
   void ConstitutiveLaw::calculate_d_second_piola_kirchhoff_stress_dG(
     const DenseMatrix<double>& g,
     const DenseMatrix<double>& G,
+    const Vector<double>& fields,
     const DenseMatrix<double>& sigma,
     RankFourTensor<double>& d_sigma_dG,
-    const Vector<double>& fields,
     const bool& symmetrize_tensor)
   {
     // Initial error checking
@@ -403,7 +403,7 @@ namespace oomph
 
         // Get advanced stress
         this->calculate_second_piola_kirchhoff_stress(
-          g, G_pls, sigma_pls, fields);
+          g, G_pls, fields, sigma_pls);
 
         for (unsigned ii = 0; ii < dim; ii++)
         {
@@ -455,12 +455,12 @@ namespace oomph
   void ConstitutiveLaw::calculate_d_second_piola_kirchhoff_stress_dG(
     const DenseMatrix<double>& g,
     const DenseMatrix<double>& G,
+    const Vector<double>& fields,
     const DenseMatrix<double>& sigma,
     const double& detG,
     const double& interpolated_solid_p,
     RankFourTensor<double>& d_sigma_dG,
     DenseMatrix<double>& d_detG_dG,
-    const Vector<double>& fields,
     const bool& symmetrize_tensor)
   {
     // Initial error checking
@@ -510,7 +510,7 @@ namespace oomph
 
         // Get advanced stress
         this->calculate_second_piola_kirchhoff_stress(
-          g, G_pls, sigma_dev_pls, Gup_pls, detG_pls, fields);
+          g, G_pls, fields, sigma_dev_pls, Gup_pls, detG_pls);
 
 
         // Derivative of determinant of deformed metric tensor
@@ -569,13 +569,13 @@ namespace oomph
   void ConstitutiveLaw::calculate_d_second_piola_kirchhoff_stress_dG(
     const DenseMatrix<double>& g,
     const DenseMatrix<double>& G,
+    const Vector<double>& fields,
     const DenseMatrix<double>& sigma,
     const double& gen_dil,
     const double& inv_kappa,
     const double& interpolated_solid_p,
     RankFourTensor<double>& d_sigma_dG,
     DenseMatrix<double>& d_gen_dil_dG,
-    const Vector<double>& fields,
     const bool& symmetrize_tensor)
   {
     // Initial error checking
@@ -626,7 +626,7 @@ namespace oomph
 
         // Get advanced stress
         this->calculate_second_piola_kirchhoff_stress(
-          g, G_pls, sigma_dev_pls, Gup_pls, gen_dil_pls, inv_kappa_pls, fields);
+          g, G_pls, fields, sigma_dev_pls, Gup_pls, gen_dil_pls, inv_kappa_pls);
 
         // Derivative of generalised dilatation
         d_gen_dil_dG(i, j) = (gen_dil_pls - gen_dil) / eps_fd;
@@ -686,8 +686,8 @@ namespace oomph
   void GeneralisedHookean::calculate_second_piola_kirchhoff_stress(
     const DenseMatrix<double>& g,
     const DenseMatrix<double>& G,
-    DenseMatrix<double>& sigma,
-    const Vector<double>& fields)
+    const Vector<double>& fields,
+    DenseMatrix<double>& sigma)
   {
     // Error checking
 #ifdef PARANOID
@@ -770,11 +770,11 @@ namespace oomph
   void GeneralisedHookean::calculate_second_piola_kirchhoff_stress(
     const DenseMatrix<double>& g,
     const DenseMatrix<double>& G,
+    const Vector<double>& fields,
     DenseMatrix<double>& sigma_dev,
     DenseMatrix<double>& Gup,
     double& gen_dil,
-    double& inv_kappa,
-    const Vector<double>& fields)
+    double& inv_kappa)
   {
     // Find the dimension of the problem
     unsigned dim = G.nrow();
@@ -784,7 +784,7 @@ namespace oomph
 
     // Compute deviatoric stress by calling the incompressible
     // version of this function
-    calculate_second_piola_kirchhoff_stress(g, G, sigma_dev, Gup, detG, fields);
+    calculate_second_piola_kirchhoff_stress(g, G, fields, sigma_dev, Gup, detG);
 
     // Calculate the inverse of the "bulk" modulus
     inv_kappa =
@@ -817,10 +817,10 @@ namespace oomph
   void GeneralisedHookean::calculate_second_piola_kirchhoff_stress(
     const DenseMatrix<double>& g,
     const DenseMatrix<double>& G,
+    const Vector<double>& fields,
     DenseMatrix<double>& sigma_dev,
     DenseMatrix<double>& Gup,
-    double& detG,
-    const Vector<double>& fields)
+    double& detG)
   {
     // Error checking
 #ifdef PARANOID
@@ -902,8 +902,8 @@ namespace oomph
   void IsotropicStrainEnergyFunctionConstitutiveLaw::
     calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                             const DenseMatrix<double>& G,
-                                            DenseMatrix<double>& sigma,
-                                            const Vector<double>& fields)
+                                            const Vector<double>& fields,
+                                            DenseMatrix<double>& sigma)
   {
 // Error checking
 #ifdef PARANOID
@@ -936,7 +936,7 @@ namespace oomph
     Vector<double> I;
     Vector<DenseMatrix<double>> dIdG;
     Strain_energy_function_pt->get_I_compressible(
-      g, G, gup, Gup, detg, detG, fields, I, dIdG);
+      g, G, fields, gup, Gup, detg, detG, I, dIdG);
 
     // Calculate the derivatives of the strain energy function wrt the
     // strain invariants
@@ -969,10 +969,10 @@ namespace oomph
   void IsotropicStrainEnergyFunctionConstitutiveLaw::
     calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                             const DenseMatrix<double>& G,
+                                            const Vector<double>& fields,
                                             DenseMatrix<double>& sigma_dev,
                                             DenseMatrix<double>& Gup,
-                                            double& detG,
-                                            const Vector<double>& fields)
+                                            double& detG)
   {
 // Error checking
 #ifdef PARANOID
@@ -1007,7 +1007,7 @@ namespace oomph
     Vector<double> I;
     Vector<DenseMatrix<double>> dIdG;
     Strain_energy_function_pt->get_I_incompressible(
-      g, G, gup, Gup, 1.0, detG, fields, I, dIdG);
+      g, G, fields, gup, Gup, 1.0, detG, I, dIdG);
 
     // Calculate the derivatives of the strain energy function wrt the
     // strain invariants
@@ -1054,11 +1054,11 @@ namespace oomph
   void IsotropicStrainEnergyFunctionConstitutiveLaw::
     calculate_second_piola_kirchhoff_stress(const DenseMatrix<double>& g,
                                             const DenseMatrix<double>& G,
+                                            const Vector<double>& fields,
                                             DenseMatrix<double>& sigma_dev,
                                             DenseMatrix<double>& Gup,
                                             double& gen_dil,
-                                            double& inv_kappa,
-                                            const Vector<double>& fields)
+                                            double& inv_kappa)
   {
 // Error checking
 #ifdef PARANOID
@@ -1092,7 +1092,7 @@ namespace oomph
     Vector<double> I;
     Vector<DenseMatrix<double>> dIdG;
     Strain_energy_function_pt->get_I_nearly_incompressible(
-      g, G, gup, Gup, 1.0, detG, fields, I, dIdG);
+      g, G, fields, gup, Gup, 1.0, detG, I, dIdG);
 
     // Calculate the derivatives of the strain energy function wrt the
     // strain invariants
