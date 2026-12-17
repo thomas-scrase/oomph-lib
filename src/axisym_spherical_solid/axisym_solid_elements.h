@@ -82,7 +82,7 @@ namespace oomph
       }
 #endif
       Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(
-        g, G, sigma, Vector<double>());
+        g, G, Vector<double>(), sigma);
     }
 
     /// Fill in the residuals by calling the generic function
@@ -715,7 +715,7 @@ namespace oomph
       }
 #endif
       Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(
-        g, G, sigma, Gup, pressure_stress, kappa, Vector<double>());
+        g, G, Vector<double>(), sigma, Gup, pressure_stress, kappa);
     }
 
     /// Return the stress tensor, as calculated from the constitutive law
@@ -741,7 +741,7 @@ namespace oomph
       }
 #endif
       Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(
-        g, G, sigma, Gup, detG, Vector<double>());
+        g, G, Vector<double>(), sigma, Gup, detG);
     }
 
     /// Return whether the material is incompressible

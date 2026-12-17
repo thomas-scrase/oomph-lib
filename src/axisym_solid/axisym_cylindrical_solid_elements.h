@@ -160,7 +160,7 @@ namespace oomph
           error_message, OOMPH_CURRENT_FUNCTION, OOMPH_EXCEPTION_LOCATION);
       }
 #endif
-      Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(g, G, sigma);
+      Constitutive_law_pt->calculate_second_piola_kirchhoff_stress(g, G, Vector<double>(), sigma);
     }
 
     /// Return the derivatives of the 2nd Piola Kirchhoff stress tensor,
@@ -188,7 +188,7 @@ namespace oomph
 #endif
       // Only bother with the symmetric part by passing false as last entry
       this->Constitutive_law_pt->calculate_d_second_piola_kirchhoff_stress_dG(
-        g, G, sigma, d_sigma_dG, false);
+        g, G, Vector<double>(), sigma, d_sigma_dG, false);
     }
 
     /// Fill in the residuals by calling the generic function
