@@ -153,6 +153,10 @@ namespace oomph
       this->Isotropic_growth_fct_pt =
         cast_father_element_pt->isotropic_growth_fct_pt();
 
+      // Inherit mass-conservation setting for growth
+      this->Mass_conserving_growth =
+        cast_father_element_pt->is_growth_mass_conserving();
+
       // Set pointer to body force function
       this->Body_force_fct_pt = cast_father_element_pt->body_force_fct_pt();
 
@@ -395,6 +399,10 @@ namespace oomph
       // Set pointer to isotropic growth function
       this->Isotropic_growth_fct_pt =
         cast_father_element_pt->isotropic_growth_fct_pt();
+
+      // Inherit mass-conservation setting for growth
+      this->Mass_conserving_growth =
+        cast_father_element_pt->is_growth_mass_conserving();
 
       // Set pointer to body force function
       this->Body_force_fct_pt = cast_father_element_pt->body_force_fct_pt();

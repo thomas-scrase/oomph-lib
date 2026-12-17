@@ -88,6 +88,7 @@ namespace oomph
     /// Default evaluation of Jacobian: analytically rather than by FD.
     PVDEquationsBase()
       : Isotropic_growth_fct_pt(0),
+        Mass_conserving_growth(false),
         Prestress_fct_pt(0),
         Constitutive_law_pt(0),
         Lambda_sq_pt(&Default_lambda_sq_value),
@@ -122,6 +123,29 @@ namespace oomph
     IsotropicGrowthFctPt& isotropic_growth_fct_pt()
     {
       return Isotropic_growth_fct_pt;
+    }
+
+    /// Make isotropic growth mass-conserving: the density in the
+    /// grown configuration is scaled by 1/gamma so that the mass of
+    /// a material element remains constant as it grows. The inertia
+    /// and body force terms are scaled accordingly.
+    void enable_mass_conserving_growth()
+    {
+      Mass_conserving_growth = true;
+    }
+
+    /// Make isotropic growth non-mass-conserving (default): the density
+    /// in the grown configuration is unchanged, so mass is added
+    /// in proportion to the volumetric growth gamma.
+    void disable_mass_conserving_growth()
+    {
+      Mass_conserving_growth = false;
+    }
+
+    /// Is isotropic growth mass-conserving?
+    bool is_growth_mass_conserving() const
+    {
+      return Mass_conserving_growth;
     }
 
     /// Access function: Pointer to pre-stress function
@@ -405,8 +429,27 @@ namespace oomph
     }
 
   protected:
+    /// Factor by which the inertia and body force terms (which
+    /// are integrated over the grown volume, gamma * dV) are scaled:
+    /// 1/gamma if growth is mass-conserving, 1 otherwise.
+    double growth_mass_factor(const double& gamma) const
+    {
+      if (Mass_conserving_growth)
+      {
+        return 1.0 / gamma;
+      }
+      else
+      {
+        return 1.0;
+      }
+    }
+
     /// Pointer to isotropic growth function
     IsotropicGrowthFctPt Isotropic_growth_fct_pt;
+
+    /// Flag indicating whether isotropic growth is mass-conserving
+    /// (default: false, i.e. mass increases with growth)
+    bool Mass_conserving_growth;
 
     /// Pointer to prestress function
     PrestressFctPt Prestress_fct_pt;

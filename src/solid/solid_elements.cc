@@ -327,6 +327,13 @@ namespace oomph
       // growth), the weights and the Jacobian
       double W = gamma * w * J;
 
+      // Factor by which the inertia and body force terms are scaled:
+      // 1 for non-mass-conserving growth (density in the grown
+      // configuration is unchanged so mass increases with gamma);
+      // 1/gamma for mass-conserving growth (density decreases so that
+      // the mass of the material element remains unchanged)
+      const double mass_factor = this->growth_mass_factor(gamma);
+
       // Declare and calculate the deformed metric tensor
       DenseMatrix<double> G(DIM);
 
@@ -430,7 +437,7 @@ namespace oomph
               double sum = 0.0;
 
               // Acceleration and body force
-              sum += (lambda_sq * accel[i] - b[i]) * psi(l, k);
+              sum += mass_factor * (lambda_sq * accel[i] - b[i]) * psi(l, k);
 
               // Stress term
               for (unsigned a = 0; a < DIM; a++)
@@ -525,7 +532,7 @@ namespace oomph
 
                           // Inertia term
                           sum +=
-                            lambda_sq * time_factor * psi(ll, kk) * psi(l, k);
+                            mass_factor * lambda_sq * time_factor * psi(ll, kk) * psi(l, k);
 
                           // Stress term
                           unsigned count4 = offset4;
@@ -900,6 +907,13 @@ namespace oomph
       // growth), the weights and the Jacobian
       double W = gamma * w * J;
 
+      // Factor by which the inertia and body force terms are scaled:
+      // 1 for non-mass-conserving growth (density in the grown
+      // configuration is unchanged so mass increases with gamma);
+      // 1/gamma for mass-conserving growth (density decreases so that
+      // the mass of the material element remains unchanged)
+      const double mass_factor = this->growth_mass_factor(gamma);
+
       DenseMatrix<double> sigma(DIM, DIM);
       DenseMatrix<double> strain(DIM, DIM);
 
@@ -933,7 +947,7 @@ namespace oomph
       }
 
       pot_en += 0.5 * local_pot_en * W;
-      kin_en += lambda_sq * 0.5 * veloc_sq * W;
+      kin_en += mass_factor * lambda_sq * 0.5 * veloc_sq * W;
     }
   }
 
@@ -1432,6 +1446,13 @@ namespace oomph
       // growth), the weights and the Jacobian
       double W = gamma * w * J;
 
+      // Factor by which the inertia and body force terms are scaled:
+      // 1 for non-mass-conserving growth (density in the grown
+      // configuration is unchanged so mass increases with gamma);
+      // 1/gamma for mass-conserving growth (density decreases so that
+      // the mass of the material element remains unchanged)
+      const double mass_factor = this->growth_mass_factor(gamma);
+
       // Calculate the interpolated solid pressure
       double interpolated_solid_p = 0.0;
       for (unsigned l = 0; l < n_solid_pres; l++)
@@ -1602,7 +1623,7 @@ namespace oomph
               double sum = 0.0;
 
               // Acceleration and body force
-              sum += (lambda_sq * accel[i] - b[i]) * psi(l, k);
+              sum += mass_factor * (lambda_sq * accel[i] - b[i]) * psi(l, k);
 
               // Stress term
               for (unsigned a = 0; a < DIM; a++)
@@ -1634,7 +1655,7 @@ namespace oomph
                     if (local_unknown >= 0)
                     {
                       mass_matrix(local_eqn, local_unknown) +=
-                        lambda_sq * psi(l, k) * psi(ll, kk) * W;
+                        mass_factor * lambda_sq * psi(l, k) * psi(ll, kk) * W;
                     }
                   }
                 }
@@ -1719,7 +1740,7 @@ namespace oomph
 
                           // Inertia term
                           sum +=
-                            lambda_sq * time_factor * psi(ll, kk) * psi(l, k);
+                            mass_factor * lambda_sq * time_factor * psi(ll, kk) * psi(l, k);
 
                           // Stress term
                           unsigned count4 = offset4;
