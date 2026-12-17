@@ -531,8 +531,8 @@ namespace oomph
                           double sum = 0.0;
 
                           // Inertia term
-                          sum +=
-                            mass_factor * lambda_sq * time_factor * psi(ll, kk) * psi(l, k);
+                          sum += mass_factor * lambda_sq * time_factor *
+                                 psi(ll, kk) * psi(l, k);
 
                           // Stress term
                           unsigned count4 = offset4;
@@ -1739,8 +1739,8 @@ namespace oomph
                           double sum = 0.0;
 
                           // Inertia term
-                          sum +=
-                            mass_factor * lambda_sq * time_factor * psi(ll, kk) * psi(l, k);
+                          sum += mass_factor * lambda_sq * time_factor *
+                                 psi(ll, kk) * psi(l, k);
 
                           // Stress term
                           unsigned count4 = offset4;

@@ -500,8 +500,8 @@ namespace oomph
                               double sum = 0.0;
 
                               // Inertia term
-                              sum += mass_factor * lambda_sq * time_factor * psi(ll, kk) *
-                                     psi(l, k);
+                              sum += mass_factor * lambda_sq * time_factor *
+                                     psi(ll, kk) * psi(l, k);
 
                               // Stress term
                               unsigned count4 = offset4;
@@ -1192,8 +1192,8 @@ namespace oomph
                         if (local_unknown >= 0)
                         {
                           mass_matrix(local_eqn, local_unknown) +=
-                            mass_factor * lambda_sq * psi(l, k) * psi(ll, kk) * hang_weight *
-                            hhang_weight * W;
+                            mass_factor * lambda_sq * psi(l, k) * psi(ll, kk) *
+                            hang_weight * hhang_weight * W;
                         }
                       }
                     }
@@ -1342,8 +1342,8 @@ namespace oomph
                               double sum = 0.0;
 
                               // Inertia term
-                              sum += mass_factor * lambda_sq * time_factor * psi(ll, kk) *
-                                     psi(l, k);
+                              sum += mass_factor * lambda_sq * time_factor *
+                                     psi(ll, kk) * psi(l, k);
 
                               // Stress term
                               unsigned count4 = offset4;
