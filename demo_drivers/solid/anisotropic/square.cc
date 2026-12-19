@@ -40,7 +40,7 @@ using namespace std;
 using namespace oomph;
 
 //==start_of_namespace================================================
-/// Namespace for fish-shaped solution of 2D anisotropic pvd equation
+/// Namespace for constitutive law and body forces of anisotropic pvd equation
 //====================================================================
 namespace GlobalParameters
 {
