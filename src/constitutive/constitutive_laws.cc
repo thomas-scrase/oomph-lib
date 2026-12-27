@@ -1027,18 +1027,40 @@ namespace oomph
       }
     }
 
-    double k = 0.0;
-    for (unsigned i = 0; i < dim; i++)
+    // Calculate the trace/dim of the stress tensor. The stress is
+    // contravariant, so its trace is formed with the deformed covariant metric
+    // tensor
+    double K = 0.0;
+    for (unsigned k = 0; k < I.size(); k++)
     {
-      k += sigma_dev(i, i);
+      double trace = 0.0;
+      // In three-d the trace of the second term is twice the second strain
+      // invariant if the material is incompressible, see Green & Zerna
+      if ((dim == 3) && (k == 1))
+      {
+        trace = 2.0 * I[1];
+      }
+      else
+      {
+        for (unsigned i = 0; i < dim; i++)
+        {
+          for (unsigned j = 0; j < dim; j++)
+          {
+            trace += dIdG[k](i, j) * G(i, j);
+          }
+        }
+      }
+      K += 2.0 * dWdI[k] * trace;
     }
-    k /= 3.0;
+    K /= double(dim);
 
+    // Subtract the trace to ensure that the stress is deviatoric, which means
+    // that the computed pressure is the mechanical pressure
     for (unsigned i = 0; i < dim; i++)
     {
       for (unsigned j = 0; j < dim; j++)
       {
-        sigma_dev(i, j) -= k * Gup(i, j);
+        sigma_dev(i, j) -= K * Gup(i, j);
       }
     }
   }
@@ -1092,7 +1114,7 @@ namespace oomph
     Vector<double> I;
     Vector<DenseMatrix<double>> dIdG;
     Strain_energy_function_pt->get_I_nearly_incompressible(
-      g, G, fields, gup, Gup, 1.0, detG, I, dIdG);
+      g, G, fields, gup, Gup, detg, detG, I, dIdG);
 
     // Calculate the derivatives of the strain energy function wrt the
     // strain invariants
@@ -1105,6 +1127,7 @@ namespace oomph
     {
       for (unsigned j = 0; j < dim; j++)
       {
+        sigma_dev(i, j) = 0.0;
         for (unsigned k = 0; k < I.size(); k++)
         {
           sigma_dev(i, j) += 2.0 * dWdI[k] * dIdG[k](i, j);
@@ -1112,12 +1135,18 @@ namespace oomph
       }
     }
 
-    double k = 0.0;
+    // Calculate the trace/dim of the stress tensor. The stress is
+    // contravariant, so its trace is formed with the deformed covariant metric
+    // tensor
+    double K = 0.0;
     for (unsigned i = 0; i < dim; i++)
     {
-      k += sigma_dev(i, i);
+      for (unsigned j = 0; j < dim; j++)
+      {
+        K += sigma_dev(i, j) * G(i, j);
+      }
     }
-    k /= 3.0;
+    K /= double(dim);
 
     // Choose inverse kappa to be one...
     inv_kappa = 1.0;
@@ -1126,7 +1155,7 @@ namespace oomph
     // notation, but multiplied by sqrt(I[2]) with the addition of the
     // terms that are subtracted to make the other part of the stress
     // deviatoric
-    gen_dil = 2.0 * dWdI[2] * I[2] + k;
+    gen_dil = 2.0 * dWdI[2] * I[2] + K;
 
     // Calculate the deviatoric part of the stress by subtracting
     // the computed trace/dim
@@ -1134,7 +1163,7 @@ namespace oomph
     {
       for (unsigned j = 0; j < dim; j++)
       {
-        sigma_dev(i, j) -= k * Gup(i, j);
+        sigma_dev(i, j) -= K * Gup(i, j);
       }
     }
   }

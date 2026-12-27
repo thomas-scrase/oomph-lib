@@ -60,6 +60,11 @@ namespace GlobalParameters
   }
 
   bool ThermalTest = true;
+
+  // Maximum temperature, attained at the pinned end. The stiffness scales with
+  // (1 - T) so this must be less than one for the material to remain solid
+  double MaxTemperature = 0.9;
+
   void fields(const unsigned& ipt,
               const Vector<double>& s,
               const Vector<double>& xi,
@@ -68,7 +73,7 @@ namespace GlobalParameters
     if (ThermalTest)
     {
       fields.resize(1);
-      fields[0] = pow((4.0 - xi[0]) / 4.0, 3.0);
+      fields[0] = MaxTemperature * pow((4.0 - xi[0]) / 4.0, 3.0);
     }
     else
     {
